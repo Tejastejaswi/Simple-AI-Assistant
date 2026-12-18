@@ -1,0 +1,41 @@
+{
+    "title": "Explain AWS in 20 words",
+    "updated": "2026-11-23 22:55:12",
+    "messages": [
+        {
+            "role": "user",
+            "content": "Explain AWS in 20 words"
+        },
+        {
+            "role": "assistant",
+            "content": "Amazon Web Services (AWS) is a cloud computing platform offering infrastructure, storage, and development tools for scalable web applications. (19 words)"
+        },
+        {
+            "role": "user",
+            "content": "What is the Pathernity leave in get in my company"
+        },
+        {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+                {
+                    "id": "call_gitaq3zk",
+                    "type": "function",
+                    "function": {
+                        "name": "search_knowledge_base",
+                        "arguments": "{\"query\":\"paternity leave policy Zorvex Technologies\"}"
+                    }
+                }
+            ]
+        },
+        {
+            "role": "tool",
+            "tool_call_id": "call_gitaq3zk",
+            "content": "[leave_policy.txt #0]\nLeave Policy - Casual Leave\nEvery employee at Zorvex Technologies gets 12 days of casual leave per year. Casual leave must be applied at least one day in advance and cannot be carried forward.\n\n[leave_policy.txt #3]\nLeave Policy - Maternity and Paternity Leave\nMaternity leave is 26 weeks of paid leave. Paternity leave is 10 working days and must be taken within 3 months of the child's birth.\n\n[leave_policy.txt #4]\nLeave Policy - Applying for Leave\nLeave must be applied for in the Zorvex PeopleHub portal and approved by the reporting manager. An unapproved absence of more than 3 days is treated as unauthorized absence."
+        },
+        {
+            "role": "assistant",
+            "content": "At Zorvex, paternity leave is 10 working days and must be taken within 3 months of the child's birth. (leave_policy.txt #3)"
+        }
+    ]
+}

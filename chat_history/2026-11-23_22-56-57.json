@@ -1,0 +1,22 @@
+{
+    "title": "How are you",
+    "updated": "2026-11-23 22:59:03",
+    "messages": [
+        {
+            "role": "user",
+            "content": "How are you"
+        },
+        {
+            "role": "assistant",
+            "content": "I'm functioning well and ready to help! How can I assist you today? \ud83d\ude0a"
+        },
+        {
+            "role": "user",
+            "content": "How is your mother one who gave bith to you . Do U know her name ???"
+        },
+        {
+            "role": "assistant",
+            "content": "As an AI, I don't have a mother or personal history\u2014I was created by Zorvex Technologies to assist you! This question seems a bit confusing, but I'm here to help with programming, science, or other general topics. How can I assist you today? \ud83d\ude0a"
+        }
+    ]
+}

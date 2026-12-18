@@ -6,12 +6,13 @@ from openai import OpenAI
 from dotenv import load_dotenv
 import os
 
+from code_snippet.memory import load_chat , list_chats, save_chat 
 from tools import TOOLS , FUNCTION_NAME_TO_FUNCTION_MAP ,run_tool_call
 
 
 from Utilities.utilities import log
 
-
+ 
 
 load_dotenv()
 
@@ -20,9 +21,9 @@ client  = OpenAI(
         api_key=os.getenv("API_KEY")
     )
 
-messages = [
-    #This is the system message that sets the behavior of the assistant. You can modify it to change how the assistant responds.
-     {
+
+
+SYSTEM_MESSAGE =  {
         "role": "system",
         "content": (
             "You are a helpful, humble assistant for Zorvex Technologies employees. "
@@ -36,10 +37,23 @@ messages = [
             "Keep answers under 100 words."
         ),
     }
+
+messages = [
+    #This is the system message that sets the behavior of the assistant. You can modify it to change how the assistant responds.
+    SYSTEM_MESSAGE
 ]
 MAX_STEPS = 5  # Maximum number of steps the assistant can take to respond to a user query.
 
 payload = []
+
+#print the saves chats in a numbered list with their titles and message counts. The user can select a chat to continue or start a new one.
+def show_chat(chats):
+    """
+    Display a list of previous chat sessions with their titles and message counts.
+    """
+    print("Previous Chats:")
+    for i, chat in enumerate(chats):
+        print(f"{i + 1}. {chat['title']} ({chat['count']} messages) - {chat['path']}")
 
 
 def stream_chat(history):
@@ -105,8 +119,16 @@ def stream_chat(history):
 
     return full_response , call_list
 
+# Print the saved chats as a numbered list
+def show_chats(chats):
+    chat_number = 1
+    for chat in chats:
+        title = chat["title"]
+        count = chat["count"]
+        updated = chat["updated"]
 
-
+        print(f"{chat_number}. {title} - {count} messages (Last updated: {updated})")
+        chat_number += 1
 def build_tool_calls_payload(tool_calls):
     """
     Converts our collected tool calls into the dict format
@@ -129,6 +151,23 @@ def build_tool_calls_payload(tool_calls):
     return payload
     
     
+"""Before starting the chat loop, we can optionally load previous chat history from a file.
+This allows the assistant to remember past conversations and provide more contextually relevant responses.
+
+"""
+chat_file_path = None
+existing_chats = list_chats()
+
+if existing_chats:
+    last_chat = existing_chats[0]
+    answer = input(f"Continue your last chat \"{last_chat['title']}\"? (y/n): ")
+
+    if answer == "y":
+        data = load_chat(last_chat["path"])
+    if data is not None:
+        messages.extend(data["messages"])
+        chat_file_path = last_chat["path"]
+        print(f"Resumed: {last_chat['title']} ({len(data['messages'])} messages)")
 
 
 
@@ -137,6 +176,53 @@ while True:
 
     if user_input.lower() in ["exit" , "quit" , "bye"] :
         break;
+
+    command = user_input.strip().lower()
+
+    if command == "/new":
+        messages = [SYSTEM_MESSAGE]
+        chat_file_path = None
+        print("Started a new chat session. Older messages have been saved.")
+        continue
+
+    if command == "/chats":
+        chats = list_chats()
+        if not chats:
+            print("No previous chats found.")
+        else:
+            show_chats(chats)
+        continue
+
+    if command == "/resume":
+        chats = list_chats()
+        if not chats:
+            print("No previous chats found.")
+            continue
+
+        show_chats(chats)
+        choice = input("Enter the number of the chat to resume: ")
+        choice = choice.strip()
+        if not choice:
+            print("No selection made. Continuing with the current chat.")
+            continue
+        try:
+            choice_index = int(choice) - 1
+            if 0 <= choice_index < len(chats) or not choice.isdigit():
+                picked_chat = chats[choice_index]
+                data = load_chat(picked_chat["path"])
+                if data is not None:
+                    messages.extend(data["messages"])
+                    chat_file_path = picked_chat["path"]
+                    print(f"Resumed: {picked_chat['title']} ({len(data['messages'])} messages)")
+                else:
+                    print(f"Failed to load chat from {picked_chat['path']}.")
+            else:
+                print("Invalid selection.")
+        except ValueError:
+            print("Please enter a valid number.")
+        continue
+
+
 
     messages.append({
         "role": "user",
@@ -178,13 +264,13 @@ while True:
             "content": fallback
        })
        print("Assistant: " + fallback)
+       chat_file_path = save_chat(chat_file_path, messages[1:])
        continue
 
-   
+    chat_file_path = save_chat(chat_file_path, messages[1:])
 
    
 
 
         
-
 
